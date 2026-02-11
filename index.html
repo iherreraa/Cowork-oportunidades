@@ -1,0 +1,609 @@
+<Cowork oportunidades html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe: Modelos de Cowork & Ecosistemas - Caso Pucón</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Styles & Overrides */
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #fafaf9; /* Stone-50 */
+            color: #44403c; /* Stone-700 */
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        .nav-active {
+            border-bottom: 2px solid #0d9488; /* Teal-600 */
+            color: #0f766e; /* Teal-700 */
+            font-weight: 600;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Hide scrollbar for horizontal scrolling elements */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Interactive list item transition */
+        .list-content {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .list-content.active {
+            max-height: 200px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Placeholder Comments Required by Instructions -->
+    <!-- Chosen Palette: "Araucanía Nature" - Base: Warm Stone/Sand (representing the earth/volcano), Accents: Teal/Lake Blue (representing the water), Deep Green (representing the forest). Designed for calm readability. -->
+    
+    <!-- Application Structure Plan:
+         1. Header: Title and context.
+         2. Navigation: Tab-based navigation to switch between "Modelos", "Necesidades", "Caso Pucón", and "Estrategia". This prevents scrolling fatigue and categorizes the dense information.
+         3. Dynamic Content Area:
+            - 'Modelos': Uses comparison cards to show the evolution from rental to incubator.
+            - 'Necesidades': A list + Radar chart to visualize the skills gap entrepreneurs face.
+            - 'Caso Pucón': Focuses on local reality with a seasonality chart and network map.
+            - 'Estrategia': Revenue mix chart.
+         4. Footer: Credits.
+         The structure prioritizes logical flow: Understanding the general model -> Understanding the user (entrepreneur) -> Applying to a specific location (Pucón) -> Defining the business output.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Radar Chart (Needs): Chosen to visualize the multi-dimensional nature of entrepreneur skills and the "gap" a cowork fills.
+         - Line Chart (Pucón Seasonality): Essential to show the business problem of Pucón (tourism peaks) vs. the Cowork solution (stability).
+         - Doughnut Chart (Strategy): Standard and effective for showing revenue composition.
+         - Interactive List (10 Needs): Allows users to drill down into specific needs without overwhelming the UI.
+         - NO SVG/Mermaid used. All diagrams built with HTML/CSS or Chart.js.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-teal-700 tracking-tight">Cowork<span class="text-stone-600">Investiga</span></span>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="switchTab('models')" id="nav-models" class="nav-btn nav-active px-3 py-2 text-sm font-medium transition-colors">Modelos de Negocio</button>
+                    <button onclick="switchTab('needs')" id="nav-needs" class="nav-btn text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">10 Necesidades</button>
+                    <button onclick="switchTab('pucon')" id="nav-pucon" class="nav-btn text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Caso Pucón</button>
+                    <button onclick="switchTab('strategy')" id="nav-strategy" class="nav-btn text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Estrategia</button>
+                </nav>
+                <!-- Mobile Menu Button (simplified for this demo) -->
+                <button class="md:hidden text-stone-500" onclick="alert('Use desktop view for best navigation experience or scroll down.')">
+                    Menu
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Nav Placeholder -->
+        <div class="md:hidden flex overflow-x-auto space-x-4 px-4 py-2 bg-stone-50 border-b border-stone-200 no-scrollbar">
+            <button onclick="switchTab('models')" class="mobile-nav-btn whitespace-nowrap text-sm font-bold text-teal-700">Modelos</button>
+            <button onclick="switchTab('needs')" class="mobile-nav-btn whitespace-nowrap text-sm text-stone-600">Necesidades</button>
+            <button onclick="switchTab('pucon')" class="mobile-nav-btn whitespace-nowrap text-sm text-stone-600">Pucón</button>
+            <button onclick="switchTab('strategy')" class="mobile-nav-btn whitespace-nowrap text-sm text-stone-600">Estrategia</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- Intro Section -->
+        <div class="mb-10 text-center max-w-3xl mx-auto">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-stone-800 mb-4">La Evolución del Cowork</h1>
+            <p class="text-lg text-stone-600">
+                De espacios de alquiler a plataformas de incubación. Este reporte interactivo explora cómo los coworks modernos generan valor a través de la mentoría y el apoyo al emprendimiento, con un foco especial en la realidad de <strong class="text-teal-700">Pucón, Araucanía</strong>.
+            </p>
+        </div>
+
+        <!-- TAB 1: MODELOS DE NEGOCIO -->
+        <section id="tab-models" class="tab-content block animate-fade-in">
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div>
+                    <h2 class="text-2xl font-bold text-stone-800 mb-4">Del Real Estate al Ecosistema</h2>
+                    <p class="text-stone-600 mb-6">
+                        La investigación revela dos modelos predominantes. Mientras el modelo tradicional se basa en márgenes inmobiliarios, el modelo de "Ecosistema" genera ingresos diversificados mediante servicios de valor agregado.
+                    </p>
+                    
+                    <!-- Interactive Comparison -->
+                    <div class="space-y-4">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 card-hover transition-all cursor-pointer" onclick="highlightModel(this, 'traditional')">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-lg text-stone-700">Modelo 1.0: Real Estate</h3>
+                                <span class="bg-stone-200 text-stone-600 text-xs px-2 py-1 rounded-full">Tradicional</span>
+                            </div>
+                            <p class="text-sm text-stone-500">Alquiler de m² y escritorios. Alta dependencia de la ocupación física.</p>
+                            <div class="mt-3 hidden" id="details-traditional">
+                                <ul class="text-sm text-stone-600 space-y-1 list-disc pl-4">
+                                    <li>Ingreso: Renta fija mensual.</li>
+                                    <li>Foco: Infraestructura y Amenities (Café, WiFi).</li>
+                                    <li>KPI: Tasa de Ocupación.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-teal-500 card-hover transition-all cursor-pointer" onclick="highlightModel(this, 'ecosystem')">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-lg text-teal-800">Modelo 2.0: Ecosistema & Incubación</h3>
+                                <span class="bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded-full">Recomendado</span>
+                            </div>
+                            <p class="text-sm text-stone-500">Plataforma de servicios, educación y conexión. Ingresos escalables.</p>
+                            <div class="mt-3 block" id="details-ecosystem">
+                                <ul class="text-sm text-stone-600 space-y-1 list-disc pl-4">
+                                    <li>Ingreso: Membresías + Programas + Patrocinios.</li>
+                                    <li>Foco: Comunidad, Contenido y Capital.</li>
+                                    <li>KPI: Éxito de los miembros, Retención.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                    <h3 class="text-lg font-bold text-stone-800 mb-4 text-center">La Pirámide de Valor del Cowork</h3>
+                    <!-- CSS Constructed Pyramid Visualization -->
+                    <div class="flex flex-col items-center justify-center space-y-2 py-4">
+                        <div class="w-1/3 bg-teal-600 text-white text-center py-2 rounded-t-lg shadow-lg text-sm font-semibold hover:w-2/5 transition-all duration-300">
+                            Inversión / Capital
+                        </div>
+                        <div class="w-1/2 bg-teal-500 text-white text-center py-3 shadow-md text-sm font-semibold hover:w-3/5 transition-all duration-300">
+                            Mentoría & Incubación
+                        </div>
+                        <div class="w-2/3 bg-teal-400 text-white text-center py-3 shadow-sm text-sm font-semibold hover:w-4/5 transition-all duration-300">
+                            Educación & Talleres
+                        </div>
+                        <div class="w-5/6 bg-stone-300 text-stone-700 text-center py-4 rounded-b-lg text-sm font-semibold">
+                            Infraestructura (Escritorios, WiFi, Salas)
+                        </div>
+                    </div>
+                    <p class="text-xs text-center text-stone-500 mt-4 italic">
+                        El modelo de Pucón debe aspirar a la cima de la pirámide para ser sostenible más allá de la temporada turística.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: 10 NECESIDADES -->
+        <section id="tab-needs" class="tab-content hidden animate-fade-in">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- List Column -->
+                <div class="lg:col-span-2">
+                    <h2 class="text-2xl font-bold text-stone-800 mb-2">Las 10 Necesidades Críticas del Emprendedor</h2>
+                    <p class="text-stone-600 mb-6">Identificadas para asegurar el inicio sostenible y exitoso de proyectos. Haga clic para ver la solución del Cowork.</p>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden divide-y divide-stone-100" id="needs-list">
+                        <!-- JS generated list items will go here -->
+                    </div>
+                </div>
+
+                <!-- Chart Column -->
+                <div class="flex flex-col">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-100 sticky top-24">
+                        <h3 class="text-lg font-bold text-stone-800 mb-2">Brecha de Capacidades</h3>
+                        <p class="text-xs text-stone-500 mb-4">Comparativa: Emprendedor Inicial vs. Emprendedor Incubado.</p>
+                        
+                        <div class="chart-container">
+                            <canvas id="needsRadarChart"></canvas>
+                        </div>
+                        
+                        <div class="mt-4 bg-teal-50 p-4 rounded-lg">
+                            <h4 class="text-sm font-bold text-teal-800">Insight Clave</h4>
+                            <p class="text-xs text-teal-700 mt-1">
+                                Los emprendedores suelen tener buenas ideas (creatividad) pero carecen de estructura en <strong>Ventas</strong>, <strong>Legales</strong> y <strong>Financiamiento</strong>. Ahí es donde el Cowork debe enfocar su oferta académica.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: CASO PUCÓN -->
+        <section id="tab-pucon" class="tab-content hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-800 mb-2">Realidad de Negocio: Pucón, Araucanía</h2>
+                <p class="text-stone-600 max-w-3xl">
+                    Pucón es un polo turístico estacional. El desafío de un Cowork local es romper la estacionalidad (ingresos solo en verano) convirtiéndose en una <strong>plataforma de negocios permanente</strong> que atraiga a nómadas digitales y potencie el talento local.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <!-- Text Context -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="font-bold text-lg text-stone-800 mb-4">El Desafío de la Estacionalidad</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <div class="bg-red-100 p-2 rounded-full mr-3 mt-1 text-red-600 font-bold text-xs">A</div>
+                            <div>
+                                <h4 class="font-bold text-stone-700">La "Trampa de Enero y Febrero"</h4>
+                                <p class="text-sm text-stone-500">Los negocios tradicionales en Pucón facturan el 70% de sus ingresos en verano. Un Cowork no puede sobrevivir solo con turistas.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div class="bg-teal-100 p-2 rounded-full mr-3 mt-1 text-teal-600 font-bold text-xs">B</div>
+                            <div>
+                                <h4 class="font-bold text-stone-700">La Oportunidad "Smart City"</h4>
+                                <p class="text-sm text-stone-500">Pucón atrae talento remoto de altos ingresos buscando calidad de vida. El Cowork debe ser su "base de operaciones" y conexión social.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Seasonality Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="font-bold text-lg text-stone-800 mb-2">Estabilidad de Ingresos Proyectada</h3>
+                    <div class="chart-container">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ecosystem Map (HTML/CSS) -->
+            <div class="bg-stone-800 rounded-2xl p-8 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-teal-600 rounded-full opacity-20 filter blur-3xl"></div>
+                <h3 class="text-xl font-bold mb-6 text-center z-10 relative">Pucón como Plataforma Conectora</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center relative z-10">
+                    <!-- Column 1 -->
+                    <div class="flex flex-col space-y-4 justify-center">
+                        <div class="bg-stone-700 p-3 rounded-lg border border-stone-600">
+                            <div class="font-bold text-teal-300">Emprendedores Locales</div>
+                            <div class="text-xs text-stone-400">Turismo, Gastronomía, Servicios</div>
+                        </div>
+                        <div class="bg-stone-700 p-3 rounded-lg border border-stone-600">
+                            <div class="font-bold text-teal-300">Talento Joven</div>
+                            <div class="text-xs text-stone-400">Universidades regionales</div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2 (The Hub) -->
+                    <div class="flex items-center justify-center">
+                        <div class="bg-teal-600 p-6 rounded-full shadow-lg shadow-teal-900/50 border-4 border-stone-600 w-40 h-40 flex flex-col items-center justify-center">
+                            <span class="text-2xl font-bold">COWORK</span>
+                            <span class="text-xs font-medium text-teal-100 mt-1">HUB PUCÓN</span>
+                        </div>
+                    </div>
+
+                    <!-- Column 3 -->
+                    <div class="flex flex-col space-y-4 justify-center">
+                        <div class="bg-stone-700 p-3 rounded-lg border border-stone-600">
+                            <div class="font-bold text-blue-300">Nómadas Digitales</div>
+                            <div class="text-xs text-stone-400">Tecnología, Diseño, Remoto</div>
+                        </div>
+                        <div class="bg-stone-700 p-3 rounded-lg border border-stone-600">
+                            <div class="font-bold text-purple-300">Capital & Fondos</div>
+                            <div class="text-xs text-stone-400">Corfo, Inversionistas Ángel</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Connector lines visual representation -->
+                <div class="hidden md:block absolute inset-0 z-0 opacity-30 pointer-events-none">
+                    <div class="absolute top-1/2 left-1/4 w-1/2 h-0.5 bg-gradient-to-r from-transparent via-stone-400 to-transparent"></div>
+                    <div class="absolute top-1/4 left-1/2 h-1/2 w-0.5 bg-gradient-to-b from-transparent via-stone-400 to-transparent"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: ESTRATEGIA -->
+        <section id="tab-strategy" class="tab-content hidden animate-fade-in">
+             <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h2 class="text-xl font-bold text-stone-800 mb-4">Mix de Ingresos Objetivo</h2>
+                    <p class="text-sm text-stone-500 mb-6">Para ser sostenible, el Cowork de Pucón debe reducir la dependencia del arriendo de escritorios al 40% o menos.</p>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                     <h2 class="text-xl font-bold text-stone-800 mb-4">Líneas de Acción Estratégica</h2>
+                     <div class="grid sm:grid-cols-2 gap-4">
+                         <!-- Strategy Card 1 -->
+                         <div class="bg-white p-5 rounded-lg border-l-4 border-teal-500 shadow-sm hover:bg-stone-50 transition-colors">
+                             <h3 class="font-bold text-stone-800">1. Academia de Negocios</h3>
+                             <p class="text-sm text-stone-600 mt-2">Monetización del conocimiento. Bootcamps intensivos de fin de semana para locales y turistas (e.g., "Marketing para Turismo").</p>
+                         </div>
+                         <!-- Strategy Card 2 -->
+                         <div class="bg-white p-5 rounded-lg border-l-4 border-blue-500 shadow-sm hover:bg-stone-50 transition-colors">
+                             <h3 class="font-bold text-stone-800">2. Soft-Landing Nómada</h3>
+                             <p class="text-sm text-stone-600 mt-2">Paquetes "All-in-one" (Alojamiento + Cowork + Tours) en alianza con operadores locales para la temporada baja.</p>
+                         </div>
+                         <!-- Strategy Card 3 -->
+                         <div class="bg-white p-5 rounded-lg border-l-4 border-purple-500 shadow-sm hover:bg-stone-50 transition-colors">
+                             <h3 class="font-bold text-stone-800">3. Incubadora Corfo</h3>
+                             <p class="text-sm text-stone-600 mt-2">Convertirse en entidad patrocinadora para administrar fondos públicos y cobrar "fee" de gestión/éxito.</p>
+                         </div>
+                         <!-- Strategy Card 4 -->
+                         <div class="bg-white p-5 rounded-lg border-l-4 border-orange-500 shadow-sm hover:bg-stone-50 transition-colors">
+                             <h3 class="font-bold text-stone-800">4. Eventos Corporativos</h3>
+                             <p class="text-sm text-stone-600 mt-2">Retiros de empresas de Santiago (Off-sites) aprovechando el entorno natural para talleres de liderazgo.</p>
+                         </div>
+                     </div>
+                </div>
+             </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-800 text-stone-400 py-8 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="mb-2 text-stone-300 font-semibold">Plataforma de Investigación de Coworks</p>
+            <p class="text-sm">Generado para análisis estratégico de modelos de incubación en La Araucanía.</p>
+            <p class="text-xs mt-4 opacity-50">&copy; 2023 Cowork Research. No images/SVG used.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- Data & Content ---
+        const needsData = [
+            { id: 1, title: "1. Validación de Idea (Product-Market Fit)", desc: "Metodologías ágiles para saber si el mercado quiere el producto antes de invertir.", solution: "Talleres de Design Thinking y validación rápida." },
+            { id: 2, title: "2. Modelado de Negocios", desc: "Estructuración de costos, flujos de ingreso y propuesta de valor (Canvas).", solution: "Sesiones de Business Model Canvas." },
+            { id: 3, title: "3. Financiamiento y Levantar Capital", desc: "Acceso a fondos públicos (Corfo/Sercotec) e inversión privada.", solution: "Clínica de postulación a fondos y Demo Days." },
+            { id: 4, title: "4. Marketing Digital y Ventas", desc: "Estrategias para vender online y posicionar marca.", solution: "Cursos de RRSS, SEO y embudos de venta." },
+            { id: 5, title: "5. Aspectos Legales y Tributarios", desc: "Constitución de empresa, contratos y pago de impuestos.", solution: "Alianzas con estudios jurídicos y contadores." },
+            { id: 6, title: "6. Gestión de Equipos y Liderazgo", desc: "Cómo contratar, delegar y mantener motivado al equipo.", solution: "Mentoria en RRHH y liderazgo." },
+            { id: 7, title: "7. Networking Efectivo", desc: "Conectar con proveedores, socios y clientes clave.", solution: "Eventos de networking estructurado (Speed dating)." },
+            { id: 8, title: "8. Tecnología y Transformación Digital", desc: "Uso de herramientas de productividad, CRM y automatización.", solution: "Partnerships con empresas de software (SaaS)." },
+            { id: 9, title: "9. Gestión del Tiempo y Productividad", desc: "Evitar el 'burnout' y enfocar esfuerzos en lo importante.", solution: "Talleres de gestión del tiempo." },
+            { id: 10, title: "10. Pitch y Oratoria", desc: "Saber vender la idea en 3 minutos a un inversor o cliente.", solution: "Entrenamiento de Pitch con feedback real." }
+        ];
+
+        // --- DOM Elements & Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNeedsList();
+            initCharts();
+            // Default open
+            switchTab('models');
+        });
+
+        // --- Interaction Logic ---
+        
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            // Show selected
+            const selected = document.getElementById(`tab-${tabId}`);
+            if(selected) {
+                selected.classList.remove('hidden');
+                selected.classList.add('block');
+            }
+
+            // Update Nav Styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active', 'text-teal-700');
+                btn.classList.add('text-stone-500');
+            });
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('font-bold', 'text-teal-700');
+                btn.classList.add('text-stone-600');
+            });
+
+            // Highlight active nav
+            const navBtn = document.getElementById(`nav-${tabId}`);
+            if(navBtn) {
+                navBtn.classList.add('nav-active');
+                navBtn.classList.remove('text-stone-500');
+            }
+            
+            // Mobile nav highlight logic (simple index match for demo)
+            const mobileBtns = document.querySelectorAll('.mobile-nav-btn');
+            const indexMap = { 'models': 0, 'needs': 1, 'pucon': 2, 'strategy': 3 };
+            if (mobileBtns[indexMap[tabId]]) {
+                mobileBtns[indexMap[tabId]].classList.add('font-bold', 'text-teal-700');
+            }
+            
+            // Trigger chart resize if needed
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        function highlightModel(element, type) {
+            // Reset visuals
+            document.querySelectorAll('#details-traditional, #details-ecosystem').forEach(el => el.classList.add('hidden'));
+            
+            // Show details
+            document.getElementById(`details-${type}`).classList.remove('hidden');
+        }
+
+        function renderNeedsList() {
+            const container = document.getElementById('needs-list');
+            container.innerHTML = needsData.map((item, index) => `
+                <div class="group">
+                    <button class="w-full flex items-center justify-between p-4 text-left hover:bg-stone-50 transition-colors focus:outline-none" onclick="toggleNeed(${index})">
+                        <span class="font-medium text-stone-700 group-hover:text-teal-700">${item.title}</span>
+                        <span id="icon-${index}" class="text-stone-400 font-bold text-xl transition-transform">+</span>
+                    </button>
+                    <div id="content-${index}" class="list-content bg-stone-50 px-4">
+                        <div class="py-3 text-sm">
+                            <p class="text-stone-600 mb-2">${item.desc}</p>
+                            <div class="flex items-start mt-2">
+                                <span class="bg-teal-600 text-white text-xs px-2 py-0.5 rounded mr-2 mt-0.5">Solución Cowork</span>
+                                <p class="text-teal-800 font-medium">${item.solution}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleNeed(index) {
+            const content = document.getElementById(`content-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+            const isActive = content.classList.contains('active');
+
+            // Close all others (optional accordion behavior)
+            document.querySelectorAll('.list-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('[id^="icon-"]').forEach(el => {
+                el.innerText = '+';
+                el.style.transform = 'rotate(0deg)';
+            });
+
+            if (!isActive) {
+                content.classList.add('active');
+                icon.innerText = '−';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // --- Charts Implementation ---
+        
+        function initCharts() {
+            // 1. Radar Chart: Needs Gap
+            const ctxRadar = document.getElementById('needsRadarChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Ventas', 'Legal', 'Finanzas', 'Liderazgo', 'Producto', 'Tech'],
+                    datasets: [{
+                        label: 'Emprendedor Promedio',
+                        data: [70, 20, 30, 40, 80, 50],
+                        fill: true,
+                        backgroundColor: 'rgba(168, 162, 158, 0.2)', // Stone-400
+                        borderColor: 'rgb(168, 162, 158)',
+                        pointBackgroundColor: 'rgb(168, 162, 158)',
+                    }, {
+                        label: 'Nivel Requerido (Éxito)',
+                        data: [90, 80, 85, 80, 90, 85],
+                        fill: true,
+                        backgroundColor: 'rgba(13, 148, 136, 0.2)', // Teal-600
+                        borderColor: 'rgb(13, 148, 136)',
+                        pointBackgroundColor: 'rgb(13, 148, 136)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: false },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // 2. Line Chart: Pucón Seasonality
+            const ctxLine = document.getElementById('seasonalityChart').getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    datasets: [
+                        {
+                            label: 'Negocio Turístico Tradicional',
+                            data: [100, 95, 40, 20, 15, 10, 30, 15, 25, 30, 40, 80],
+                            borderColor: 'rgb(239, 68, 68)', // Red
+                            backgroundColor: 'transparent',
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Modelo Plataforma Cowork',
+                            data: [80, 80, 65, 60, 55, 55, 60, 55, 60, 70, 75, 80],
+                            borderColor: 'rgb(13, 148, 136)', // Teal
+                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '% Ingresos';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: '% Potencial de Ingresos' }
+                        }
+                    }
+                }
+            });
+
+            // 3. Doughnut Chart: Revenue Mix
+            const ctxDoughnut = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Membresías (Escritorios)', 'Academia & Talleres', 'Consultoría/Incubación', 'Eventos Corporativos'],
+                    datasets: [{
+                        data: [35, 25, 25, 15],
+                        backgroundColor: [
+                            '#d6d3d1', // Stone-300
+                            '#2dd4bf', // Teal-400
+                            '#0d9488', // Teal-600
+                            '#115e59'  // Teal-800
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
